@@ -1,0 +1,80 @@
+import { renderToStaticMarkup } from "react-dom/server";
+import { describe, expect, it } from "vitest";
+
+import {
+  buildMockYesHistory,
+  formatYesChance,
+  getCurrentYesProbability,
+} from "@/lib/market-price-history";
+import type { Market } from "@/lib/markets";
+
+import { MarketDetailContent } from "./market-detail-content";
+
+const STABLE_MARKET_ID = "11111111-1111-1111-1111-111111111111";
+
+const openMarket: Market = {
+  id: STABLE_MARKET_ID,
+  title: "Test market",
+  description: "A fictional yes/no question for the workshop.",
+  status: "open",
+  close_date: "2026-12-31T23:59:59.000Z",
+  created_at: "2026-01-01T00:00:00.000Z",
+  updated_at: "2026-01-01T00:00:00.000Z",
+};
+
+const closedMarket: Market = { ...openMarket, status: "closed" };
+
+function renderDetail(market: Market) {
+  const history = buildMockYesHistory(market.id);
+  const currentYesPct = getCurrentYesProbability(history);
+  return renderToStaticMarkup(
+    <MarketDetailContent
+      market={market}
+      history={history}
+      currentYesPct={currentYesPct}
+    />,
+  );
+}
+
+describe("MarketDetailContent", () => {
+  it("renders chart with current Yes chance on the detail page", () => {
+    const history = buildMockYesHistory(STABLE_MARKET_ID);
+    const currentYesPct = getCurrentYesProbability(history);
+    const html = renderToStaticMarkup(
+      <MarketDetailContent
+        market={openMarket}
+        history={history}
+        currentYesPct={currentYesPct}
+      />,
+    );
+
+    expect(html).toContain('data-testid="yes-chart"');
+    expect(html).toContain("<polyline");
+    expect(html).toContain(formatYesChance(currentYesPct));
+  });
+
+  it("renders back link, title, badge, description, and close date", () => {
+    const html = renderDetail(openMarket);
+
+    expect(html).toContain("← All markets");
+    expect(html).toContain("/markets");
+    expect(html).toContain("Test market");
+    expect(html).toContain("Open");
+    expect(html).toContain("A fictional yes/no question");
+    expect(html).toContain("Closes");
+  });
+
+  it("shows buying coming soon for open markets", () => {
+    const html = renderDetail(openMarket);
+
+    expect(html).toContain("Buying coming soon");
+    expect(html).not.toContain("Buying unavailable");
+  });
+
+  it("shows buying unavailable for closed markets", () => {
+    const html = renderDetail(closedMarket);
+
+    expect(html).toContain("Buying unavailable");
+    expect(html).not.toContain("Buying coming soon");
+  });
+});

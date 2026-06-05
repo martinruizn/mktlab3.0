@@ -42,6 +42,10 @@ export function formatCloseDate(iso: string): string {
   return closeDateFormatter.format(new Date(iso));
 }
 
+export function isMarketBuyable(market: Market): boolean {
+  return market.status === "open";
+}
+
 export type FetchMarketsResult = {
   markets: Market[];
   error: string | null;

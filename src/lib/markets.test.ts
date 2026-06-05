@@ -58,9 +58,27 @@ describe("formatCloseDate", () => {
 });
 
 describe("isMarketBuyable", () => {
-  it("returns true only for open markets", () => {
-    expect(isMarketBuyable(sampleMarket)).toBe(true);
-    expect(isMarketBuyable({ ...sampleMarket, status: "closed" })).toBe(false);
-    expect(isMarketBuyable({ ...sampleMarket, status: "settled" })).toBe(false);
+  const now = new Date("2026-06-01T12:00:00.000Z");
+
+  it("returns true for open markets before close date", () => {
+    expect(isMarketBuyable(sampleMarket, now)).toBe(true);
+  });
+
+  it("returns false for open markets past close date", () => {
+    expect(
+      isMarketBuyable(
+        { ...sampleMarket, close_date: "2026-05-01T12:00:00.000Z" },
+        now,
+      ),
+    ).toBe(false);
+  });
+
+  it("returns false for closed or settled markets", () => {
+    expect(isMarketBuyable({ ...sampleMarket, status: "closed" }, now)).toBe(
+      false,
+    );
+    expect(isMarketBuyable({ ...sampleMarket, status: "settled" }, now)).toBe(
+      false,
+    );
   });
 });

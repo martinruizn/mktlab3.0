@@ -16,7 +16,7 @@ import {
   type Market,
 } from "@/lib/markets";
 
-import { MarketBuyPlaceholder } from "./market-buy-placeholder";
+import { MarketBuySection } from "./market-buy-section";
 import { MarketOutcomes } from "./market-outcomes";
 import { MarketYesChart } from "./market-yes-chart";
 
@@ -73,7 +73,7 @@ export function MarketDetailContent({
           </CardContent>
         </Card>
 
-        <MarketBuyPlaceholder market={market} />
+        <MarketBuySection market={market} />
       </div>
     </div>
   );

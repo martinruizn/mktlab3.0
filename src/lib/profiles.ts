@@ -1,16 +1,12 @@
+import { formatCentsAsFakeDollars } from "@/lib/fake-money";
 import { isSupabaseConfigured } from "@/lib/supabase/config";
 import type { Tables } from "@/lib/supabase/database.types";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
 
 export type Profile = Tables<"profiles">;
 
-const balanceFormatter = new Intl.NumberFormat("en-US", {
-  style: "currency",
-  currency: "USD",
-});
-
 export function formatBalanceCents(cents: number): string {
-  return `${balanceFormatter.format(cents / 100)} fake`;
+  return formatCentsAsFakeDollars(cents);
 }
 
 export type FetchProfileResult = {

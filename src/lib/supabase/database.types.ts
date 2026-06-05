@@ -12,31 +12,6 @@ export type Database = {
   __InternalSupabase: {
     PostgrestVersion: "14.5";
   };
-  graphql_public: {
-    Tables: {
-      [_ in never]: never;
-    };
-    Views: {
-      [_ in never]: never;
-    };
-    Functions: {
-      graphql: {
-        Args: {
-          extensions?: Json;
-          operationName?: string;
-          query?: string;
-          variables?: Json;
-        };
-        Returns: Json;
-      };
-    };
-    Enums: {
-      [_ in never]: never;
-    };
-    CompositeTypes: {
-      [_ in never]: never;
-    };
-  };
   public: {
     Tables: {
       ledger_entries: {
@@ -70,6 +45,35 @@ export type Database = {
         Relationships: [
           {
             foreignKeyName: "ledger_entries_market_id_fkey";
+            columns: ["market_id"];
+            isOneToOne: false;
+            referencedRelation: "markets";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      market_price_snapshots: {
+        Row: {
+          id: string;
+          market_id: string;
+          recorded_at: string;
+          yes_probability: number;
+        };
+        Insert: {
+          id?: string;
+          market_id: string;
+          recorded_at?: string;
+          yes_probability: number;
+        };
+        Update: {
+          id?: string;
+          market_id?: string;
+          recorded_at?: string;
+          yes_probability?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "market_price_snapshots_market_id_fkey";
             columns: ["market_id"];
             isOneToOne: false;
             referencedRelation: "markets";
@@ -183,6 +187,14 @@ export type Database = {
       buy_market_shares: {
         Args: { p_amount_cents: number; p_market_id: string; p_side: string };
         Returns: Json;
+      };
+      compute_market_yes_probability: {
+        Args: { p_market_id: string };
+        Returns: number;
+      };
+      record_market_price_snapshot: {
+        Args: { p_market_id: string };
+        Returns: undefined;
       };
     };
     Enums: {
@@ -315,9 +327,6 @@ export type CompositeTypes<
     : never;
 
 export const Constants = {
-  graphql_public: {
-    Enums: {},
-  },
   public: {
     Enums: {},
   },

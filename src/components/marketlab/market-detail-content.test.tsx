@@ -2,9 +2,9 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { describe, expect, it, vi } from "vitest";
 
 import {
-  buildMockYesHistory,
   formatYesChance,
   getCurrentYesProbability,
+  type PricePoint,
 } from "@/lib/market-price-history";
 import type { Market } from "@/lib/markets";
 
@@ -17,6 +17,17 @@ vi.mock("./market-buy-section", () => ({
 }));
 
 const STABLE_MARKET_ID = "11111111-1111-1111-1111-111111111111";
+
+const sampleHistory: PricePoint[] = [
+  {
+    recorded_at: "2026-06-01T12:00:00.000Z",
+    yes_probability: 50,
+  },
+  {
+    recorded_at: "2026-06-04T12:00:00.000Z",
+    yes_probability: 62,
+  },
+];
 
 const openMarket: Market = {
   id: STABLE_MARKET_ID,
@@ -31,12 +42,11 @@ const openMarket: Market = {
 const closedMarket: Market = { ...openMarket, status: "closed" };
 
 function renderDetail(market: Market) {
-  const history = buildMockYesHistory(market.id);
-  const currentYesPct = getCurrentYesProbability(history);
+  const currentYesPct = getCurrentYesProbability(sampleHistory);
   return renderToStaticMarkup(
     <MarketDetailContent
       market={market}
-      history={history}
+      history={sampleHistory}
       currentYesPct={currentYesPct}
     />,
   );
@@ -44,12 +54,11 @@ function renderDetail(market: Market) {
 
 describe("MarketDetailContent", () => {
   it("renders chart with current Yes chance on the detail page", () => {
-    const history = buildMockYesHistory(STABLE_MARKET_ID);
-    const currentYesPct = getCurrentYesProbability(history);
+    const currentYesPct = getCurrentYesProbability(sampleHistory);
     const html = renderToStaticMarkup(
       <MarketDetailContent
         market={openMarket}
-        history={history}
+        history={sampleHistory}
         currentYesPct={currentYesPct}
       />,
     );

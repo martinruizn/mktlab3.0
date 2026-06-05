@@ -1,5 +1,5 @@
 import { renderToStaticMarkup } from "react-dom/server";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import {
   buildMockYesHistory,
@@ -9,6 +9,12 @@ import {
 import type { Market } from "@/lib/markets";
 
 import { MarketDetailContent } from "./market-detail-content";
+
+vi.mock("./market-buy-section", () => ({
+  MarketBuySection: ({ market }: { market: Market }) => (
+    <div data-testid="market-buy-section">{market.status}</div>
+  ),
+}));
 
 const STABLE_MARKET_ID = "11111111-1111-1111-1111-111111111111";
 
@@ -64,17 +70,17 @@ describe("MarketDetailContent", () => {
     expect(html).toContain("Closes");
   });
 
-  it("shows buying coming soon for open markets", () => {
+  it("renders buy section for open markets", () => {
     const html = renderDetail(openMarket);
 
-    expect(html).toContain("Buying coming soon");
-    expect(html).not.toContain("Buying unavailable");
+    expect(html).toContain('data-testid="market-buy-section"');
+    expect(html).toContain("open");
   });
 
-  it("shows buying unavailable for closed markets", () => {
+  it("renders buy section for closed markets", () => {
     const html = renderDetail(closedMarket);
 
-    expect(html).toContain("Buying unavailable");
-    expect(html).not.toContain("Buying coming soon");
+    expect(html).toContain('data-testid="market-buy-section"');
+    expect(html).toContain("closed");
   });
 });

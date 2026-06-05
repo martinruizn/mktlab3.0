@@ -1,0 +1,1 @@
+-- Workshop seed placeholder (markets and sample data added in later steps)

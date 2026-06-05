@@ -12,6 +12,8 @@ export function HeaderNav() {
   const pathname = usePathname();
   const marketsActive =
     pathname === "/markets" || pathname.startsWith("/markets/");
+  const positionsActive =
+    pathname === "/positions" || pathname.startsWith("/positions/");
 
   return (
     <nav className="flex items-center gap-1" aria-label="Main">
@@ -24,6 +26,18 @@ export function HeaderNav() {
         aria-current={marketsActive ? "page" : undefined}
       >
         Markets
+      </Link>
+      <Link
+        href="/positions"
+        className={cn(
+          navLinkClass,
+          positionsActive
+            ? "bg-muted text-foreground"
+            : "text-muted-foreground",
+        )}
+        aria-current={positionsActive ? "page" : undefined}
+      >
+        My Positions
       </Link>
     </nav>
   );

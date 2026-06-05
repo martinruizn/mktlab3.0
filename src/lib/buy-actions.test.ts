@@ -161,6 +161,7 @@ describe("buyMarketSharesAction", () => {
       investedCents: 100,
     });
     expect(mockRevalidatePath).toHaveBeenCalledWith("/markets/market-1");
+    expect(mockRevalidatePath).toHaveBeenCalledWith("/positions");
     expect(mockRevalidatePath).toHaveBeenCalledWith("/", "layout");
   });
 

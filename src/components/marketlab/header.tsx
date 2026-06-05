@@ -1,9 +1,13 @@
 import Link from "next/link";
 
+import { HeaderAuth } from "@/components/marketlab/header-auth";
 import { HeaderNav } from "@/components/marketlab/header-nav";
 import { ThemeToggle } from "@/components/marketlab/theme-toggle";
+import { getHeaderAuthState } from "@/lib/auth";
 
-export function Header() {
+export async function Header() {
+  const authState = await getHeaderAuthState();
+
   return (
     <header className="sticky top-0 z-50 border-b border-border bg-background/95 backdrop-blur supports-[backdrop-filter]:bg-background/80">
       <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-4 py-4">
@@ -17,6 +21,7 @@ export function Header() {
           <HeaderNav />
         </div>
         <div className="flex items-center gap-2" data-auth-slot>
+          <HeaderAuth state={authState} />
           <ThemeToggle />
         </div>
       </div>

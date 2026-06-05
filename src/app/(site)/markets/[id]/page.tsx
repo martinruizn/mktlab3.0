@@ -4,10 +4,8 @@ import { notFound } from "next/navigation";
 
 import { MarketDetailContent } from "@/components/marketlab/market-detail-content";
 import { Button } from "@/components/ui/button";
-import {
-  buildMockYesHistory,
-  getCurrentYesProbability,
-} from "@/lib/market-price-history";
+import { getCurrentYesProbability } from "@/lib/market-price-history";
+import { fetchMarketYesHistory } from "@/lib/market-price-history.server";
 import { fetchMarketById } from "@/lib/markets";
 
 type MarketDetailPageProps = {
@@ -61,7 +59,21 @@ export default async function MarketDetailPage({
     notFound();
   }
 
-  const history = buildMockYesHistory(market.id);
+  const { history, error: historyError } = await fetchMarketYesHistory(
+    market.id,
+  );
+
+  if (historyError) {
+    return (
+      <div className="mx-auto max-w-2xl px-4 py-10">
+        <p className="text-destructive">{historyError}</p>
+        <Button variant="outline" className="mt-6" asChild>
+          <Link href="/markets">Back to markets</Link>
+        </Button>
+      </div>
+    );
+  }
+
   const currentYesPct = getCurrentYesProbability(history);
 
   return (

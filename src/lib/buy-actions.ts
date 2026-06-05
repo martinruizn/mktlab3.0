@@ -137,6 +137,7 @@ export async function buyMarketSharesAction(
   const sideLabel = side === "yes" ? "Yes" : "No";
 
   revalidatePath(`/markets/${marketId}`);
+  revalidatePath("/positions");
   revalidatePath("/", "layout");
 
   return {
